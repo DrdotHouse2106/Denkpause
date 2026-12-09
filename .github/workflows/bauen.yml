@@ -1,0 +1,22 @@
+name: Bauen
+
+# Prüft, ob die App übersetzt. Im privaten Repo kosten Mac-Rechner Minuten, deshalb nur bei Änderungen am Code.
+on:
+  push:
+    branches: [main]
+    paths: ['App/**', 'Gemeinsam/**', 'Bilder/**', 'Sperrbild/**', 'Sperrknopf/**', 'Wecker/**', 'project.yml', '.github/workflows/bauen.yml']
+  workflow_dispatch:
+
+jobs:
+  bauen:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Xcode-Projekt erzeugen
+        run: brew install xcodegen && xcodegen
+
+      - name: App bauen (Simulator)
+        run: |
+          xcodebuild build -project Denkpause.xcodeproj -scheme Denkpause \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
